@@ -1,0 +1,22 @@
+services:
+  langflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: imesh-langflow:local
+    container_name: imesh-kubernetes-support
+    ports:
+      - "7860:7860"
+    environment:
+      LANGFLOW_AUTO_LOGIN: "true"
+      LANGFLOW_DATABASE_URL: sqlite:////app/data/langflow.db
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    volumes:
+      - ./knowledge:/app/knowledge:ro
+      - ./langflow:/app/flow_files
+      - langflow_data:/app/data
+      - ./chroma_db:/app/chroma_db
+    restart: unless-stopped
+
+volumes:
+  langflow_data:

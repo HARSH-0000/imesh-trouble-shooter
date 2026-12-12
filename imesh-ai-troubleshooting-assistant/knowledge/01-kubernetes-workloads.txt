@@ -1,0 +1,19 @@
+KUBERNETES WORKLOADS: PODS AND DEPLOYMENTS
+
+A Pod is the smallest deployable unit in Kubernetes. A Pod wraps one or more tightly coupled containers that are scheduled together onto one node. Containers in the same Pod share the Pod network namespace and can communicate over localhost. They can also share mounted volumes. A Pod receives its own IP address, but Pods are replaceable and their IP addresses can change.
+
+Most Pods are managed by workload controllers rather than created manually. A Deployment manages a set of replicated Pods for stateless applications. It declares a desired state, such as three replicas of an application image. The Deployment controller creates or updates ReplicaSets, and the ReplicaSet controller ensures the requested number of Pods exists. Deployments support rolling updates and rollbacks.
+
+Pod versus Deployment:
+- Pod: one running instance/group of containers; no built-in replica management or rollout history.
+- Deployment: higher-level controller that maintains a desired replica count and manages application updates through ReplicaSets.
+Use a Deployment for a typical stateless web application. Use a standalone Pod mainly for learning or short-lived debugging.
+
+Useful read-only commands:
+- kubectl get pods -n <namespace>
+- kubectl describe pod <pod-name> -n <namespace>
+- kubectl get deployments -n <namespace>
+- kubectl rollout status deployment/<deployment-name> -n <namespace>
+- kubectl rollout history deployment/<deployment-name> -n <namespace>
+
+Pod lifecycle phases include Pending, Running, Succeeded, Failed, and Unknown. Running means the Pod is bound to a node and at least one container is running, starting, or restarting; it does not guarantee the application is healthy. Readiness and liveness probes help Kubernetes determine whether a container should receive traffic and whether it should be restarted.

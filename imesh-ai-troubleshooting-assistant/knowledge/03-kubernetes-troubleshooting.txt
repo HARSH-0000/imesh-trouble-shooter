@@ -1,0 +1,34 @@
+FIRST-LEVEL KUBERNETES TROUBLESHOOTING
+
+Start with observation and gather evidence before changing resources. Confirm the correct cluster context and namespace before running commands.
+
+POD IN PENDING:
+A Pending Pod has not completed scheduling or startup. First run:
+- kubectl describe pod <pod-name> -n <namespace>
+- kubectl get events -n <namespace> --sort-by=.metadata.creationTimestamp
+Inspect Events for messages such as insufficient CPU/memory, unbound PersistentVolumeClaims, node selectors or affinity that match no nodes, taints without tolerations, or scheduling constraints. Check resource requests and node capacity. Do not assume the cause without reading the event output.
+
+POD IN CRASHLOOPBACKOFF:
+CrashLoopBackOff means Kubernetes is repeatedly restarting a container that exits or fails. Inspect:
+- kubectl describe pod <pod-name> -n <namespace>
+- kubectl logs <pod-name> -n <namespace>
+- kubectl logs <pod-name> -n <namespace> --previous
+Look for application exceptions, missing configuration, failed dependencies, incorrect startup commands, and probe failures. The previous flag can show logs from the last terminated container instance.
+
+SERVICE HAS NO BACKENDS:
+Check that Service selectors match Pod labels and that selected Pods are Ready:
+- kubectl describe svc <service-name> -n <namespace>
+- kubectl get pods --show-labels -n <namespace>
+- kubectl get endpoints <service-name> -n <namespace>
+Check Service port and targetPort. Confirm the application listens on the expected interface and port. Consider NetworkPolicies if endpoints exist but traffic is blocked.
+
+GENERAL DIAGNOSTIC ORDER:
+1. Confirm context and namespace: kubectl config current-context; kubectl get namespaces.
+2. Inspect object status: kubectl get pods,deploy,svc -n <namespace>.
+3. Describe the affected object and read Events.
+4. Inspect container logs.
+5. Compare labels, selectors, ports, probes, resource requests, and configuration.
+6. Make one controlled change only after the cause is understood.
+
+SAFETY:
+The commands above are intended for inspection. Do not recommend deleting resources, restarting workloads, applying manifests, changing RBAC, or modifying cluster networking as a first step. Explain impact and request explicit human approval before any state-changing action. Do not invent cluster state: ask the user to provide command output when evidence is missing.

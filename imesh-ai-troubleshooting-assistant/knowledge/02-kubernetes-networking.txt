@@ -1,0 +1,25 @@
+KUBERNETES NETWORKING: SERVICES AND NAMESPACES
+
+A Kubernetes Service provides a stable virtual IP address and DNS name for a changing set of backend Pods. Pods are ephemeral, so their IP addresses can change when they are recreated. A Service selects Pods using label selectors and routes traffic to the selected endpoints.
+
+Common Service types:
+- ClusterIP: internal virtual IP, reachable from within the cluster; default type.
+- NodePort: exposes a port on each node and forwards traffic to the Service.
+- LoadBalancer: requests an external load balancer from a supported infrastructure provider.
+A Service port is the port exposed by the Service. targetPort is the port on the selected Pod/container to which traffic is forwarded. These values can be different.
+
+When a Service cannot reach an application, inspect:
+1. Does the Service selector match the Pod labels?
+2. Does the Service have endpoints?
+3. Does targetPort match the application's listening port?
+4. Are Pods Ready? Not-ready Pods are generally excluded from normal Service endpoints.
+5. Is a NetworkPolicy restricting traffic?
+
+Useful read-only commands:
+- kubectl get svc -n <namespace>
+- kubectl describe svc <service-name> -n <namespace>
+- kubectl get endpoints <service-name> -n <namespace>
+- kubectl get pods --show-labels -n <namespace>
+- kubectl get networkpolicy -n <namespace>
+
+A Namespace is a logical partition for organizing namespaced Kubernetes resources inside one cluster. Teams often use namespaces to separate environments or applications and to scope names, access policies, quotas, and resource management. A namespace is not by itself a strong security boundary; use RBAC, NetworkPolicies, and other controls for security.
